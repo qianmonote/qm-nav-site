@@ -1,0 +1,24 @@
+{
+  "name": "@qm-nav-site/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@qm-nav-site/db": "workspace:*",
+    "@qm-nav-site/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@qm-nav-site/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
