@@ -4,28 +4,28 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 
 export function createAuth() {
-  const prisma = createPrismaClient();
+	const prisma = createPrismaClient();
 
-  return betterAuth({
-    database: prismaAdapter(prisma, {
-      provider: "postgresql",
-    }),
+	return betterAuth({
+		advanced: {
+			defaultCookieAttributes: {
+				httpOnly: true,
+				sameSite: "none",
+				secure: true,
+			},
+		},
+		baseURL: env.BETTER_AUTH_URL,
+		database: prismaAdapter(prisma, {
+			provider: "postgresql",
+		}),
+		emailAndPassword: {
+			enabled: true,
+		},
+		plugins: [],
+		secret: env.BETTER_AUTH_SECRET,
 
-    trustedOrigins: [env.CORS_ORIGIN],
-    emailAndPassword: {
-      enabled: true,
-    },
-    secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL,
-    advanced: {
-      defaultCookieAttributes: {
-        sameSite: "none",
-        secure: true,
-        httpOnly: true,
-      },
-    },
-    plugins: [],
-  });
+		trustedOrigins: [env.CORS_ORIGIN],
+	});
 }
 
 export const auth = createAuth();
