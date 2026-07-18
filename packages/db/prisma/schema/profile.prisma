@@ -1,0 +1,13 @@
+model Profile {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  name      String
+  bio       String
+  location  String
+  skills    String[]
+  github    String
+  email     String
+  avatarUrl String
+
+  @@map("profile")
+}

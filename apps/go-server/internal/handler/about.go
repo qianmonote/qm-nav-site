@@ -3,31 +3,32 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/qianmonote/qm-nav-site/go-server/internal/db"
 )
 
 type Profile struct {
-	Username    string   `json:"username"`
-	Name        string   `json:"name"`
-	Bio         string   `json:"bio"`
-	Location    string   `json:"location"`
-	Skills      []string `json:"skills"`
-	GitHub      string   `json:"github"`
-	Email       string   `json:"email"`
-	AvatarURL   string   `json:"avatarUrl"`
+	AvatarURL string   `json:"avatarUrl"`
+	Bio       string   `json:"bio"`
+	Email     string   `json:"email"`
+	GitHub    string   `json:"github"`
+	Location  string   `json:"location"`
+	Name      string   `json:"name"`
+	Skills    []string `json:"skills"`
+	Username  string   `json:"username"`
 }
 
 func GetAbout(w http.ResponseWriter, r *http.Request) {
-	profile := Profile{
-		Username:  "qianmonote",
-		Name:      "Qian Mo",
-		Bio:       "Full-stack developer building modern web applications with Go, TypeScript, and cloud-native infrastructure. Passionate about clean architecture, developer experience, and shipping fast.",
-		Location:  "Remote",
-		Skills:    []string{"Go", "TypeScript", "React", "PostgreSQL", "AWS", "Docker", "Kubernetes"},
-		GitHub:    "https://github.com/qianmonote",
-		Email:     "qianmonote@gmail.com",
-		AvatarURL: "https://avatars.githubusercontent.com/u/qianmonote",
+	var p Profile
+	err := db.Pool.QueryRow(
+		r.Context(),
+		`SELECT username, name, bio, location, skills, github, email, "avatarUrl" FROM profile LIMIT 1`,
+	).Scan(&p.Username, &p.Name, &p.Bio, &p.Location, &p.Skills, &p.GitHub, &p.Email, &p.AvatarURL)
+	if err != nil {
+		http.Error(w, "profile not found", http.StatusNotFound)
+		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(profile)
+	json.NewEncoder(w).Encode(p)
 }
