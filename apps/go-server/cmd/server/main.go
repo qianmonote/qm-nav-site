@@ -19,10 +19,12 @@ func main() {
 	_ = godotenv.Load()
 	ctx := context.Background()
 
-	if err := db.Connect(ctx); err != nil {
-		log.Fatalf("database connection failed: %v", err)
+	if os.Getenv("USE_LAMBDA") != "true" {
+		if err := db.Connect(ctx); err != nil {
+			log.Fatalf("database connection failed: %v", err)
+		}
+		defer db.Close()
 	}
-	defer db.Close()
 
 	r := chi.NewRouter()
 

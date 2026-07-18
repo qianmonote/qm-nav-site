@@ -4,11 +4,14 @@ import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth")({
 	beforeLoad: async () => {
-		const session = await authClient.getSession();
+		let session: Awaited<ReturnType<typeof authClient.getSession>>;
+		try {
+			session = await authClient.getSession();
+		} catch {
+			throw redirect({ to: "/login" });
+		}
 		if (!session.data) {
-			throw redirect({
-				to: "/login",
-			});
+			throw redirect({ to: "/login" });
 		}
 		return { session };
 	},
